@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
-import { BookOpen, User, KeyRound, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { BookOpen, User, KeyRound, AlertCircle, ArrowLeft } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { supabase } from '../../config/supabase';
 import './Login.css';
 
-const Login = ({ onLogin }) => {
-  const [activeTab, setActiveTab] = useState('member'); // 'member' or 'admin'
+const Login = ({ onLogin, initialTab = 'member', onBack }) => {
+  const [activeTab, setActiveTab] = useState(initialTab); // 'member' or 'admin'
   const [inputValue, setInputValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Update tab if initialTab changes
+  useEffect(() => {
+    setActiveTab(initialTab);
+    setError('');
+    setInputValue('');
+  }, [initialTab]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,7 +53,17 @@ const Login = ({ onLogin }) => {
   };
 
   return (
-    <div className="login-container">
+    <div className="login-container animate-fade-in">
+      {onBack && (
+        <button 
+          onClick={onBack} 
+          className="back-to-landing-btn"
+          style={{ position: 'absolute', top: '2rem', left: '2rem', background: 'white', border: 'none', borderRadius: '50%', width: '48px', height: '48px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', color: 'var(--text-dark)' }}
+        >
+          <ArrowLeft size={24} />
+        </button>
+      )}
+      
       <div className="login-card">
         <div className="login-header">
           <div className="login-logo">

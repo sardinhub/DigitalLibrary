@@ -8,10 +8,13 @@ import Circulation from './pages/admin/Circulation';
 import Inventory from './pages/admin/Inventory';
 import Members from './pages/admin/Members';
 import Login from './pages/auth/Login';
+import Landing from './pages/Landing/Landing';
 
 function App() {
   const [user, setUser] = useState(null);
   
+  const [loginRole, setLoginRole] = useState(null);
+
   // Try to load session from local storage on mount
   useEffect(() => {
     const savedSession = localStorage.getItem('digilib_session');
@@ -31,12 +34,17 @@ function App() {
 
   const handleLogout = () => {
     setUser(null);
+    setLoginRole(null);
     localStorage.removeItem('digilib_session');
   };
 
-  // If not logged in, render only Login page
+  // If not logged in, render either Landing Page or Login Page
   if (!user) {
-    return <Login onLogin={handleLogin} />;
+    if (!loginRole) {
+      return <Landing onSelectRole={(role) => setLoginRole(role)} />;
+    }
+    
+    return <Login onLogin={handleLogin} initialTab={loginRole} onBack={() => setLoginRole(null)} />;
   }
 
   // Determine allowed routes based on role
